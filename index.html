@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>六年级英语单词拼写闯关</title>
+  <style>
+    /* ===== 全局重置 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== 顶部进度条区域 ===== */
+    #header {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #progress-text {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    #progress-bar-wrap {
+      height: 10px;
+      background: rgba(255,255,255,0.3);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    #progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f9ca24, #f0932b);
+      border-radius: 5px;
+      transition: width 0.5s ease;
+    }
+
+    /* ===== 主卡片容器 ===== */
+    #app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ===== 通用卡片样式 ===== */
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    /* ===== 单词序号 & 标题 ===== */
+    #word-header {
+      text-align: center;
+    }
+    #word-index-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    #word-meaning-display {
+      font-size: 28px;
+      font-weight: 800;
+      color: #2d3436;
+      letter-spacing: 1px;
+    }
+
+    /* ===== 大小写警告标签 ===== */
+    #case-warning {
+      background: #ffeaa7;
+      border: 2px solid #fdcb6e;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2d3436;
+      text-align: center;
+      display: none;
+    }
+    #case-warning.visible { display: block; }
+
+    /* ===== 格子卡片标题行 ===== */
+    #letter-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    #letter-box-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #b2bec3;
+      letter-spacing: 0.5px;
+    }
+    #pronounce-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(102,126,234,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    #pronounce-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 1px 4px rgba(102,126,234,0.25);
+    }
+
+    /* ===== 格子底部大喇叭按钮 ===== */
+    #listen-btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 0;
+      background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 14px rgba(108,92,231,0.4);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    #listen-btn:active {
+      transform: scale(0.96);
+      box-shadow: 0 2px 6px rgba(108,92,231,0.25);
+    }
+
+    /* ===== 格子输入区 ===== */
+    #letter-boxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      padding: 4px 0;
+    }
+    .letter-box {
+      width: 44px;
+      height: 52px;
+      border: 2.5px solid #b2bec3;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 700;
+      color: #2d3436;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.1s;
+      background: #fff;
+      caret-color: #667eea;
+      /* 防止移动端缩放 */
+      font-size: 20px;
+    }
+    .letter-box:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.2);
+    }
+    /* 空格/连字符等特殊格子 */
+    .letter-box.special-char {
+      background: #f5f6fa;
+      color: #636e72;
+      border-color: #dfe6e9;
+      pointer-events: none;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 52px;
+    }
+
+    /* ===== 格子状态颜色 ===== */
+    .letter-box.state-error {
+      border-color: #e17055;
+      background: #fff5f5;
+      animation: shake 0.4s ease;
+    }
+    .letter-box.state-hint {
+      border-color: #fdcb6e;
+      background: #fffbf0;
+    }
+    .letter-box.state-punish {
+      border-color: #74b9ff;
+      background: #e8f4ff;
+      color: #0984e3;
+    }
+    .letter-box.state-success {
+      border-color: #00b894;
+      background: #f0fff8;
+      color: #00b894;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* ===== 提交按钮 ===== */
+    #submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+    }
+    #submit-btn:active { transform: scale(0.97); }
+    #submit-btn:disabled {
+      background: #b2bec3;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ===== 反馈区 ===== */
+    #feedback-area {
+      text-align: center;
+      min-height: 28px;
+    }
+    #feedback-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #636e72;
+      line-height: 1.5;
+    }
+    #feedback-text.error { color: #e17055; }
+    #feedback-text.success { color: #00b894; }
+    #feedback-text.punish { color: #0984e3; }
+
+    /* ===== 提示按钮 ===== */
+    #hint-btn {
+      margin-top: 10px;
+      display: inline-block;
+      background: linear-gradient(135deg, #f9ca24, #f0932b);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(240,147,43,0.4);
+      transition: transform 0.15s;
+      display: none;
+    }
+    #hint-btn.visible { display: inline-block; }
+    #hint-btn:active { transform: scale(0.97); }
+
+    #hint-content {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fffbf0;
+      border: 2px dashed #fdcb6e;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #2d3436;
+      display: none;
+      text-align: left;
+      line-height: 1.6;
+    }
+    #hint-content.visible { display: block; }
+
+    /* ===== 通关后语法卡片 ===== */
+    #grammar-card {
+      display: none;
+      border-left: 4px solid #00b894;
+    }
+    #grammar-card.visible { display: block; }
+    #grammar-card h3 {
+      font-size: 14px;
+      color: #00b894;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    #grammar-card p {
+      font-size: 14px;
+      color: #2d3436;
+      line-height: 1.7;
+    }
+
+    /* ===== 下一题按钮 ===== */
+    #next-btn {
+      display: none;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #00b894, #00cec9);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s;
+      box-shadow: 0 4px 15px rgba(0,184,148,0.4);
+      letter-spacing: 1px;
+    }
+    #next-btn.visible { display: block; }
+    #next-btn:active { transform: scale(0.97); }
+
+    /* ===== 音频图标 ===== */
+    #sound-icon {
+      display: none;
+      font-size: 28px;
+      animation: pulse 1s infinite;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    #sound-icon.visible { display: inline; }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+    }
+
+    /* ===== 弹窗（前置提示） ===== */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    #modal-overlay.visible { display: flex; }
+    #modal-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 28px 24px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    #modal-emoji { font-size: 52px; margin-bottom: 12px; }
+    #modal-title { font-size: 15px; color: #636e72; margin-bottom: 6px; }
+    #modal-content { font-size: 28px; font-weight: 800; color: #2d3436; margin-bottom: 8px; line-height: 1.4; }
+    #modal-sub { font-size: 14px; color: #636e72; line-height: 1.6; margin-bottom: 20px; }
+    #modal-btn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 28px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.15s;
+    }
+    #modal-btn:active { transform: scale(0.97); }
+
+    /* ===== 庆祝胜利画面 ===== */
+    #victory-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #f9ca24 0%, #f0932b 50%, #e84393 100%);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 30px;
+    }
+    #victory-screen.visible { display: flex; }
+    #victory-screen .v-emoji { font-size: 80px; margin-bottom: 16px; animation: bounce 1s infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+    #victory-screen h1 { font-size: 32px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.2); margin-bottom: 12px; }
+    #victory-screen p { font-size: 18px; color: rgba(255,255,255,0.9); margin-bottom: 24px; }
+    #reset-btn {
+      background: #fff;
+      color: #e84393;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 32px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    }
+
+    /* ===== 气球 ===== */
+    .balloon {
+      position: fixed;
+      width: 40px;
+      height: 50px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      animation: floatUp 4s ease-in infinite;
+      opacity: 0.85;
+      z-index: 9998;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(110vh) rotate(-10deg); opacity: 0.85; }
+      100% { transform: translateY(-10vh) rotate(10deg); opacity: 0; }
+    }
+
+    /* ===== Toast ===== */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(45,52,54,0.9);
+      color: #fff;
+      border-radius: 20px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 9000;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 移动端优化 ===== */
+    @media (max-width: 400px) {
+      .letter-box { width: 38px; height: 46px; font-size: 18px; }
+      #word-meaning-display { font-size: 24px; }
+    }
+    @media (max-width: 320px) {
+      .letter-box { width: 32px; height: 42px; font-size: 15px; gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 顶部进度 -->
+<div id="header">
+  <div id="progress-text">已通关 0 / 159</div>
+  <div id="progress-bar-wrap">
+    <div id="progress-bar-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div id="app">
+
+  <!-- 单词展示卡 -->
+  <div class="card" id="word-header">
+    <div id="word-index-badge">第 1 题 / 剩余 159 题</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px">
+      <div id="word-meaning-display">—</div>
+      <span id="sound-icon">🔊</span>
+    </div>
+  </div>
+
+  <!-- 大小写警告 -->
+  <div id="case-warning">🔠 注意大小写！</div>
+
+  <!-- 格子输入区卡片 -->
+  <div class="card">
+    <div id="letter-box-header">
+      <span id="letter-box-label">✍️ 填写单词</span>
+      <button id="pronounce-btn">🔊 听读音</button>
+    </div>
+    <div id="letter-boxes"></div>
+    <button id="listen-btn">🔊 再听一次读音</button>
+  </div>
+
+  <!-- 反馈区卡片 -->
+  <div class="card" id="feedback-area">
+    <div id="feedback-text">加油，好好想想！</div>
+    <button id="hint-btn">💡 看提示</button>
+    <div id="hint-content"></div>
+  </div>
+
+  <!-- 提交按钮 -->
+  <button id="submit-btn">✅ 提交答案</button>
+
+  <!-- 通关后：语法卡 + 下一题 -->
+  <div class="card" id="grammar-card">
+    <h3>📖 语法小贴士</h3>
+    <p id="grammar-text"></p>
+  </div>
+  <button id="next-btn">➡️ 下一题</button>
+
+</div>
+
+<!-- 前置弹窗 -->
+<div id="modal-overlay">
+  <div id="modal-box">
+    <div id="modal-emoji">📖</div>
+    <div id="modal-title">本题单词</div>
+    <div id="modal-content">苹果</div>
+    <div id="modal-sub"></div>
+    <button id="modal-btn">好的，知道了！</button>
+  </div>
+</div>
+
+<!-- 胜利画面 -->
+<div id="victory-screen">
+  <div class="v-emoji">🏆</div>
+  <h1>太厉害啦！</h1>
+  <p>你已经掌握了所有 159 个单词！<br/>为你骄傲 🎉</p>
+  <button id="reset-btn" onclick="resetAll()">再来一遍 ↺</button>
+</div>
+
+<div id="toast"></div>
+
+<!-- 单词库 -->
+<script>
+// ===========================
+// 单词库（内嵌到HTML中）
+// ===========================
+const WORD_BANK = [
+  { id: 'w_001', word: "try one's best", meaning: '尽某人最大的努力', grammar: '短语用法：try one\'s best to do sth，意思是"尽某人最大努力去做某事"。比如：I try my best to study. 就是"我尽力学习"。注意 one\'s 要换成 my/his/her 哦！' },
+  { id: 'w_002', word: 'act', meaning: '扮演，演出', grammar: '短语：act as... 表示"扮演……角色"，比如 act as a doctor 就是"扮演医生"。' },
+  { id: 'w_003', word: 'play', meaning: '戏剧；扮演', grammar: '短语：play the role of... 表示"扮演……角色"，也可以说 act in a play 表示"参演戏剧"。' },
+  { id: 'w_004', word: 'poster', meaning: '海报，招贴画', grammar: '' },
+  { id: 'w_005', word: 'last', meaning: '上一个的，最近的', grammar: '常见搭配：last week（上周）、last year（去年）、last time（上次）。注意 last 还有另一个意思"持续"，看第114题。' },
+  { id: 'w_006', word: 'take part', meaning: '参加', grammar: '完整短语：take part in...，意思是"参加……活动"。比如：take part in the game，就是"参加比赛"。in 不能丢！' },
+  { id: 'w_007', word: 'practise', meaning: '练习，训练', grammar: '短语：practise doing sth，意思是"练习做某事"，后面要接动词的-ing形式。比如：practise speaking English，就是"练习说英语"。' },
+  { id: 'w_008', word: 'afraid', meaning: '害怕，畏惧', grammar: '短语：be afraid of...，表示"害怕……"，比如：I am afraid of dogs. 就是"我怕狗"。' },
+  { id: 'w_009', word: 'calm down', meaning: '平静，安静', grammar: '短语：calm down 是"让自己冷静下来"。也可以说：Calm down! 当命令别人冷静时直接这样说。' },
+  { id: 'w_010', word: 'begin', meaning: '开始', grammar: '短语：begin to do sth 或 begin doing sth，都表示"开始做某事"。比如：begin to learn / begin learning。' },
+  { id: 'w_011', word: 'forget', meaning: '忘记，遗忘', grammar: '短语：forget to do sth 表示"忘记去做某事（还没做）"；forget doing sth 表示"忘记已经做过某事"。很容易混，记住：to do = 没做，doing = 做过了。' },
+  { id: 'w_012', word: 'the words', meaning: '歌词', grammar: '' },
+  { id: 'w_013', word: 'remember', meaning: '记起，记住', grammar: '短语：remember to do sth 表示"记住要去做"；remember doing sth 表示"记得曾经做过"。和 forget 是反义词。' },
+  { id: 'w_014', word: 'finish', meaning: '完成', grammar: '短语：finish doing sth，表示"完成做某事"，后面接-ing形式。比如：finish reading the book，就是"读完这本书"。' },
+  { id: 'w_015', word: 'keep', meaning: '继续，重复', grammar: '短语：keep doing sth，表示"一直/不停地做某事"。比如：Keep trying! 就是"继续努力！"' },
+  { id: 'w_016', word: 'ago', meaning: '以前', grammar: '用法：时间 + ago，表示"……以前"。比如：two years ago（两年前），five minutes ago（五分钟前）。ago 前面必须有时间词哦！' },
+  { id: 'w_017', word: 'movement', meaning: '运动，动作', grammar: '' },
+  { id: 'w_018', word: 'skill', meaning: '技能，技术', grammar: '' },
+  { id: 'w_019', word: 'in front of', meaning: '在……前面', grammar: '短语：in front of... 表示"在……正前方"（外部）。比如：stand in front of the school 就是"站在学校前面"。注意和 in the front of（在……内部前方）区分。' },
+  { id: 'w_020', word: 'ready', meaning: '准备好的', grammar: '短语：be ready for... 表示"为……做好准备"；be ready to do 表示"准备好做某事"。比如：I am ready for the exam. 就是"我准备好考试了"。' },
+  { id: 'w_021', word: 'long ago', meaning: '很久以前', grammar: '' },
+  { id: 'w_022', word: 'snail', meaning: '蜗牛', grammar: '' },
+  { id: 'w_023', word: 'top', meaning: '顶端，顶部', grammar: '短语：at the top of... 表示"在……顶端"。比如：at the top of the hill 就是"在山顶"。' },
+  { id: 'w_024', word: 'honest', meaning: '诚实，可敬', grammar: '短语：be honest with sb，表示"对某人诚实"。比如：Be honest with your friends. 就是"对你的朋友要诚实"。' },
+  { id: 'w_025', word: 'storybook', meaning: '儿童故事书', grammar: '' },
+  { id: 'w_026', word: 'lie', meaning: '谎言，谎话', grammar: '短语：tell a lie 表示"说谎"。比如：Don\'t tell a lie! 就是"不要说谎！"' },
+  { id: 'w_027', word: 'break', meaning: '弄坏，损坏', grammar: '短语：break sth 表示"弄坏某物"。比如：I broke the window. 就是"我打破了窗户"。过去式是 broke。' },
+  { id: 'w_028', word: 'yesterday', meaning: '在昨天，昨天', grammar: '用法：yesterday 后面直接接过去式动词。比如：I went to school yesterday. 就是"我昨天去学校了"。' },
+  { id: 'w_029', word: 'repair', meaning: '修理，修补', grammar: '短语：repair sth 表示"修理某物"。比如：repair a bike 就是"修自行车"。' },
+  { id: 'w_030', word: 'say', meaning: '说，讲', grammar: '短语：say sth to sb 表示"对某人说某事"。比如：say hello to your teacher 就是"向老师打招呼"。注意和 tell、speak、talk 区分。' },
+  { id: 'w_031', word: 'poor', meaning: '贫穷的', grammar: '' },
+  { id: 'w_032', word: 'man', meaning: '男人', grammar: '注意复数是 men（不规则变化）。比如：one man，two men。' },
+  { id: 'w_033', word: 'old', meaning: '老的，年纪大的', grammar: '问年龄时用：How old are you? 就是"你多大了？"' },
+  { id: 'w_034', word: 'ox', meaning: '牛', grammar: '注意复数是 oxen（不规则变化）。' },
+  { id: 'w_035', word: 'away from home', meaning: '离开家', grammar: '短语：be away from home 表示"离家在外"。比如：He is away from home for a week. 就是"他离家一周了"。' },
+  { id: 'w_036', word: 'nephew', meaning: '侄子，外甥', grammar: '' },
+  { id: 'w_037', word: 'sell', meaning: '卖，出售', grammar: '短语：sell sth to sb 表示"把某物卖给某人"。比如：sell the book to him 就是"把书卖给他"。过去式是 sold。' },
+  { id: 'w_038', word: 'buyer', meaning: '买主，买方', grammar: '' },
+  { id: 'w_039', word: 'get back', meaning: '重新获得', grammar: '短语：get back 可以表示"回来"或"重新得到"。比如：get back home（回家），get back the money（要回钱）。' },
+  { id: 'w_040', word: 'name', meaning: '名声，名誉', grammar: '短语：make a name for oneself 表示"出名，成名"。' },
+  { id: 'w_041', word: 'watch', meaning: '照看，看护', grammar: '短语：watch over sb/sth 表示"照看/监视某人或某物"。比如：watch over the kids 就是"照看孩子们"。' },
+  { id: 'w_042', word: 'wolf', meaning: '狼', grammar: '注意复数是 wolves。' },
+  { id: 'w_043', word: 'answer', meaning: '答复，回答', grammar: '短语：answer the question 表示"回答问题"；answer the phone 表示"接电话"。' },
+  { id: 'w_044', word: 'cry', meaning: '哭，哭泣', grammar: '短语：cry for help 表示"呼救"。' },
+  { id: 'w_045', word: 'hero', meaning: '崇拜的对象', grammar: '注意复数是 heroes。比如：He is my hero. 就是"他是我的英雄"。' },
+  { id: 'w_046', word: 'famous', meaning: '著名的，出名的', grammar: '短语：be famous for... 表示"因……而著名"。比如：She is famous for her singing. 就是"她因唱歌而出名"。' },
+  { id: 'w_047', word: 'scientist', meaning: '科学家', grammar: '' },
+  { id: 'w_048', word: 'inventor', meaning: '发明家，发明者', grammar: '' },
+  { id: 'w_049', word: 'hybrid rice', meaning: '杂交水稻', grammar: '' },
+  { id: 'w_050', word: 'dream', meaning: '梦想，愿望', grammar: '短语：dream of doing sth 表示"梦想做某事"。比如：dream of being a singer 就是"梦想成为歌手"。' },
+  { id: 'w_051', word: 'cool', meaning: '凉快，凉爽', grammar: '' },
+  { id: 'w_052', word: 'all over the world', meaning: '世界各地，全世界', grammar: '短语：all over the world 是个固定表达，直接背下来，不可以说 all over world（缺 the）。' },
+  { id: 'w_053', word: 'be born', meaning: '出生，诞生', grammar: '短语：be born in + 地点/年份，表示"在……出生"。比如：I was born in Beijing in 2014. 就是"我2014年在北京出生"。注意用被动语态 was/were born。' },
+  { id: 'w_054', word: 'pass away', meaning: '去世', grammar: '短语：pass away 是"去世"的委婉说法，和 die 意思差不多，但更礼貌、正式。' },
+  { id: 'w_055', word: 'study', meaning: '研究，调查', grammar: '短语：study sth 表示"研究某事"；study for an exam 表示"备考"。' },
+  { id: 'w_056', word: 'call', meaning: '称呼，把……叫作', grammar: '短语：call sb sth，表示"称某人为……"。比如：We call him Tom. 就是"我们叫他汤姆"。' },
+  { id: 'w_057', word: 'come true', meaning: '实现，成为现实', grammar: '短语：come true 表示"（梦想/愿望）实现"，主语通常是梦想本身，不是人。比如：My dream came true. 就是"我的梦想实现了"。注意不说 make come true！' },
+  { id: 'w_058', word: 'farming', meaning: '务农', grammar: '' },
+  { id: 'w_059', word: 'age', meaning: '年龄，年纪', grammar: '短语：at the age of + 数字，表示"在……岁时"。比如：at the age of 6 就是"在6岁时"。' },
+  { id: 'w_060', word: 'grow up', meaning: '长大，成长', grammar: '短语：grow up 是不及物动词短语，后面不直接加宾语。比如：When I grow up, I want to be a doctor. 就是"我长大后想当医生"。' },
+  { id: 'w_061', word: 'work on', meaning: '从事，致力于', grammar: '短语：work on sth 表示"致力于/研究某事"。比如：He worked on the project for years. 就是"他研究这个项目好几年了"。' },
+  { id: 'w_062', word: 'difficult', meaning: '困难的', grammar: '短语：It is difficult to do sth，表示"做某事很困难"。比如：It is difficult to learn English. 就是"学英语很难"。' },
+  { id: 'w_063', word: 'develop', meaning: '开发，研制', grammar: '短语：develop sth 表示"研发某物"。比如：develop a new phone 就是"研发一款新手机"。' },
+  { id: 'w_064', word: 'bamboo', meaning: '竹，竹子', grammar: '' },
+  { id: 'w_065', word: 'silk', meaning: '丝绸', grammar: '' },
+  { id: 'w_066', word: 'dear', meaning: '昂贵的，价格高的', grammar: '' },
+  { id: 'w_067', word: 'paper', meaning: '纸，纸张', grammar: '' },
+  { id: 'w_068', word: 'at first', meaning: '起初，起先', grammar: '短语：at first 表示"刚开始时"，常用于描述事情最初的状态，后来可能发生了变化。比如：At first, I was nervous. 就是"一开始我很紧张"。' },
+  { id: 'w_069', word: 'ninth', meaning: '第九', grammar: '注意拼写：nine → ninth（去e加th）。' },
+  { id: 'w_070', word: 'lunar month', meaning: '农历，阴历', grammar: '' },
+  { id: 'w_071', word: 'show', meaning: '表示', grammar: '短语：show sb sth 或 show sth to sb，表示"把某物展示给某人看"。比如：Show me your homework. 就是"把作业给我看看"。' },
+  { id: 'w_072', word: 'love', meaning: '爱，关爱', grammar: '短语：love doing sth 表示"喜欢做某事"。比如：I love singing. 就是"我喜欢唱歌"。' },
+  { id: 'w_073', word: 'smartphone', meaning: '智能手机', grammar: '' },
+  { id: 'w_074', word: 'wish', meaning: '祝，祝愿', grammar: '短语：wish sb sth，表示"祝某人……"。比如：I wish you a happy birthday. 就是"我祝你生日快乐"。' },
+  { id: 'w_075', word: 'a long life', meaning: '长寿', grammar: '' },
+  { id: 'w_076', word: 'blow out', meaning: '吹灭，熄灭', grammar: '短语：blow out sth / blow sth out，表示"吹灭某物"。比如：blow out the candles 就是"吹灭蜡烛"。注意如果宾语是代词（it/them），要放在 blow 和 out 中间：blow them out。' },
+  { id: 'w_077', word: 'candle', meaning: '蜡烛', grammar: '' },
+  { id: 'w_078', word: 'photo', meaning: '照片', grammar: '短语：take a photo of... 表示"给……拍照"。比如：take a photo of the flower 就是"给花拍照"。' },
+  { id: 'w_079', word: 'time flies', meaning: '时光飞逝，光阴似箭', grammar: '固定短语，直接背：Time flies! 就是"时光飞逝！"类似中文的"光阴似箭"。' },
+  { id: 'w_080', word: 'kid', meaning: '小孩', grammar: '' },
+  { id: 'w_081', word: 'March', meaning: '三月', grammar: '注意月份首字母要大写：January, February, March... 这是英文规则，月份名字都要大写！' },
+  { id: 'w_082', word: 'April', meaning: '四月', grammar: '注意月份首字母要大写！April 的发音是"诶-颇-如"。' },
+  { id: 'w_083', word: 'July', meaning: '七月', grammar: '注意月份首字母要大写！July 的发音是"救-赖"。' },
+  { id: 'w_084', word: 'August', meaning: '八月', grammar: '注意月份首字母要大写！August 的发音是"哦-给斯特"。' },
+  { id: 'w_085', word: 'November', meaning: '十一月', grammar: '注意月份首字母要大写！November 比较长，记得不要漏字母。' },
+  { id: 'w_086', word: 'rubbish bin', meaning: '垃圾桶', grammar: '' },
+  { id: 'w_087', word: 'ground', meaning: '地，地面', grammar: '短语：on the ground 表示"在地上"。比如：The book fell on the ground. 就是"书掉在地上了"。' },
+  { id: 'w_088', word: 'skin', meaning: '(某些水果和蔬菜的)皮，壳', grammar: '' },
+  { id: 'w_089', word: 'pick up', meaning: '捡起', grammar: '短语：pick up sth / pick sth up，表示"捡起/拾起某物"。如果宾语是代词（it/them），必须放中间：pick it up。' },
+  { id: 'w_090', word: 'throw', meaning: '抛，扔', grammar: '短语：throw sth + 方向，表示"把某物扔向……"。比如：throw the ball to me 就是"把球扔给我"。' },
+  { id: 'w_091', word: 'will', meaning: '将，将要', grammar: '用法：will + 动词原形，表示将来时。比如：I will go to school tomorrow. 就是"我明天要去学校"。否定是 will not = won\'t。' },
+  { id: 'w_092', word: 'fall', meaning: '突然倒下，跌倒', grammar: '短语：fall down 表示"跌倒"，fall off sth 表示"从……掉落"。比如：fall off the bike 就是"从自行车上摔下来"。' },
+  { id: 'w_093', word: 'go plogging', meaning: '去拾荒慢跑', grammar: '' },
+  { id: 'w_094', word: 'jogging', meaning: '慢跑锻炼', grammar: '短语：go jogging 表示"去慢跑"。比如：I go jogging every morning. 就是"我每天早晨去慢跑"。' },
+  { id: 'w_095', word: 'at the same time', meaning: '同时，一起', grammar: '固定短语：at the same time 表示"同时"，直接背。比如：We arrived at the same time. 就是"我们同时到达"。' },
+  { id: 'w_096', word: 'gate', meaning: '大门', grammar: '' },
+  { id: 'w_097', word: 'on time', meaning: '准时，按时', grammar: '短语：on time 表示"准时（刚好在约定时间）"，而 in time 表示"及时（在时间截止前）"。比如：The bus came on time. 就是"公交准时来了"。' },
+  { id: 'w_098', word: 'cleaning', meaning: '打扫，清洁', grammar: '短语：do some cleaning 表示"做一些打扫工作"。' },
+  { id: 'w_099', word: 'group', meaning: '组，群', grammar: '短语：in groups 表示"分组"。比如：Work in groups. 就是"分组工作"。' },
+  { id: 'w_100', word: 'start', meaning: '发起', grammar: '短语：start doing sth 或 start to do sth，都表示"开始做某事"。和 begin 用法一样。' },
+  { id: 'w_101', word: 'go green', meaning: '践行绿色环保的生活方式', grammar: '固定短语：go green 表示"过绿色/环保的生活"。' },
+  { id: 'w_102', word: 'turn off', meaning: '关掉', grammar: '短语：turn off sth / turn sth off，表示"关掉某物（电器/水等）"。如果宾语是代词，放中间：turn it off。反义词是 turn on（打开）。' },
+  { id: 'w_103', word: 'tap', meaning: '水龙头', grammar: '短语：turn off the tap 就是"关掉水龙头"。' },
+  { id: 'w_104', word: 'light', meaning: '电灯', grammar: '短语：turn on/off the light 表示"开/关灯"。' },
+  { id: 'w_105', word: 'both', meaning: '两个，两个都', grammar: '用法：both ... and ... 表示"……和……都"，这是固定结构。比如：Both Tom and Mary are here. 就是"汤姆和玛丽都在这里"。' },
+  { id: 'w_106', word: 'side', meaning: '一面', grammar: '短语：on both sides 表示"在两面/两侧"。' },
+  { id: 'w_107', word: 'eat up', meaning: '吃完，吃光', grammar: '短语：eat up sth / eat sth up，表示"把……吃光"。比如：Eat up your food! 就是"把食物吃完！"代词放中间：eat it up。' },
+  { id: 'w_108', word: 'project', meaning: '项目', grammar: '' },
+  { id: 'w_109', word: 'the Earth', meaning: '地球', grammar: '注意：the Earth 中 Earth 要大写，而且要加定冠词 the。这是专有名词的用法！' },
+  { id: 'w_110', word: 'colour (AmE color)', meaning: '为……着色', grammar: '英式拼法是 colour，美式是 color，这里考英式 colour。短语：colour sth 表示"给某物涂色"。' },
+  { id: 'w_111', word: 'hour', meaning: '小时', grammar: '注意：an hour（不是 a hour），因为 hour 的发音以元音开头（"ao-er"）。' },
+  { id: 'w_112', word: 'save', meaning: '节省，节约', grammar: '短语：save sth 表示"节约某物"。比如：save water（节约用水），save energy（节约能源）。' },
+  { id: 'w_113', word: 'electricity', meaning: '电，电能', grammar: '' },
+  { id: 'w_114', word: 'last', meaning: '持续', grammar: '用法：sth lasts + 时间，表示"某事持续了……"。比如：The rain lasted three hours. 就是"雨下了三个小时"。这是 last 的动词用法，和第5题的形容词用法不同。' },
+  { id: 'w_115', word: 'brush', meaning: '刷净', grammar: '短语：brush one\'s teeth 表示"刷牙"。比如：I brush my teeth every day. 就是"我每天刷牙"。' },
+  { id: 'w_116', word: 'tooth', meaning: '牙，齿', grammar: '注意复数不规则变化：tooth → teeth。比如：one tooth，two teeth。' },
+  { id: 'w_117', word: 'waste', meaning: '浪费', grammar: '短语：waste sth 表示"浪费某物"；也可以 waste time doing sth 表示"浪费时间做某事"。' },
+  { id: 'w_118', word: 'vegetable', meaning: '蔬菜', grammar: '' },
+  { id: 'w_119', word: 'plastic', meaning: '塑料的', grammar: '短语：plastic bag 就是"塑料袋"。' },
+  { id: 'w_120', word: 'glass', meaning: '玻璃', grammar: '' },
+  { id: 'w_121', word: 'bottle', meaning: '瓶子', grammar: '短语：a bottle of water 表示"一瓶水"。' },
+  { id: 'w_122', word: 'cardboard', meaning: '硬纸板，卡纸板', grammar: '' },
+  { id: 'w_123', word: 'box', meaning: '盒，箱', grammar: '短语：a box of... 表示"一箱/盒……"，复数 boxes。' },
+  { id: 'w_124', word: 'be made of', meaning: '用……做的', grammar: '短语：sth be made of + 材料，表示"某物是用……材料做的（看得出原材料）"。比如：The table is made of wood. 就是"桌子是木头做的"。' },
+  { id: 'w_125', word: 'button', meaning: '纽扣，扣子', grammar: '' },
+  { id: 'w_126', word: 'happen', meaning: '发生，出现', grammar: '用法：sth happens，happen 是不及物动词，主语是事情而不是人。比如：What happened? 就是"发生了什么？"注意不说 I happened it（错的）。' },
+  { id: 'w_127', word: 'hat', meaning: '帽子', grammar: '' },
+  { id: 'w_128', word: 'do with', meaning: '处理', grammar: '短语：do sth with...，或常与 what 连用：What can I do with this? 就是"我怎么处理这个？"' },
+  { id: 'w_129', word: 'throw away', meaning: '扔掉，丢弃', grammar: '短语：throw away sth / throw sth away，表示"扔掉某物"。代词放中间：throw it away。' },
+  { id: 'w_130', word: 'recycling bin', meaning: '废物回收箱', grammar: '' },
+  { id: 'w_131', word: 'truck', meaning: '卡车，货运汽车', grammar: '' },
+  { id: 'w_132', word: 'make friends with', meaning: '和……交朋友', grammar: '短语：make friends with sb，表示"与某人交朋友"。比如：I made friends with him. 就是"我和他成了朋友"。' },
+  { id: 'w_133', word: 'recycling centre', meaning: '回收中心', grammar: '' },
+  { id: 'w_134', word: 'go to sleep', meaning: '睡觉', grammar: '短语：go to sleep 表示"入睡"，强调"进入睡眠状态"。和 go to bed（上床）有点不同哦。' },
+  { id: 'w_135', word: 'sort', meaning: '把……分类', grammar: '短语：sort sth out 或 sort out sth，表示"把……分类整理"。' },
+  { id: 'w_136', word: 'recycle', meaning: '回收利用', grammar: '短语：recycle sth 表示"回收利用某物"。比如：We should recycle bottles. 就是"我们应该回收瓶子"。' },
+  { id: 'w_137', word: 'grey', meaning: '灰色的', grammar: '注意：英式拼法是 grey，美式是 gray。这里考英式 grey。' },
+  { id: 'w_138', word: 'clever', meaning: '聪明的', grammar: '短语：be clever at sth 表示"在某方面很聪明/擅长"。' },
+  { id: 'w_139', word: 'high-speed train', meaning: '高速列车', grammar: '注意中间有连字符 -，要写成 high-speed train，不要漏掉。' },
+  { id: 'w_140', word: 'e-book', meaning: '电子书', grammar: '注意中间有连字符 -，写成 e-book。这类词还有 e-mail（电子邮件）。' },
+  { id: 'w_141', word: 'meeting', meaning: '会议，集会', grammar: '短语：have a meeting 表示"开会"。比如：We have a meeting every Monday. 就是"我们每周一开会"。' },
+  { id: 'w_142', word: 'shop', meaning: '商店，店铺', grammar: '短语：go shopping 表示"去购物"，注意是 shopping 不是 shoping（双写p）。' },
+  { id: 'w_143', word: 'smart', meaning: '智能的', grammar: '' },
+  { id: 'w_144', word: 'win', meaning: '获胜，赢', grammar: '短语：win a game/race/prize，表示"赢得比赛/奖项"。过去式是 won。注意 win 后面接"获得的东西"，beat 后面接"打败的人"。' },
+  { id: 'w_145', word: 'surprise', meaning: '意想不到的事，令人惊奇的事', grammar: '短语：to one\'s surprise 表示"令某人惊讶的是"。比如：To my surprise, he passed. 就是"令我惊讶的是，他通过了"。' },
+  { id: 'w_146', word: 'wrong', meaning: '有问题的', grammar: '短语：go wrong 表示"出错，出问题"。What\'s wrong? 就是"怎么了？"' },
+  { id: 'w_147', word: 'change', meaning: '变化；改变', grammar: '短语：change sth 表示"改变某物"；things change 表示"事情在变化"。' },
+  { id: 'w_148', word: 'life', meaning: '生活', grammar: '注意复数是 lives。短语：daily life（日常生活），way of life（生活方式）。' },
+  { id: 'w_149', word: 'in the past', meaning: '在过去', grammar: '固定短语：in the past 表示"在过去"，通常和过去时搭配使用。比如：In the past, people traveled by horse. 就是"过去，人们骑马旅行"。' },
+  { id: 'w_150', word: 'travel', meaning: '行进', grammar: '短语：travel by + 交通工具，表示"乘坐……旅行"。比如：travel by train 就是"坐火车旅行"。' },
+  { id: 'w_151', word: 'office', meaning: '办公室，办公楼', grammar: '' },
+  { id: 'w_152', word: 'these days', meaning: '如今，而今', grammar: '固定短语：these days 表示"现在/当今"，通常和现在时搭配。比如：People use smartphones these days. 就是"现在人们使用智能手机"。' },
+  { id: 'w_153', word: 'work from home', meaning: '居家办公', grammar: '固定短语：work from home 表示"在家工作/远程办公"，是现代流行说法。' },
+  { id: 'w_154', word: 'pay', meaning: '付钱，支付', grammar: '短语：pay for sth 表示"为某物付钱"。比如：pay for the book 就是"付书的钱"。' },
+  { id: 'w_155', word: 'cash', meaning: '现金', grammar: '短语：pay by cash 表示"用现金付款"，pay by card 表示"刷卡"。' },
+  { id: 'w_156', word: 'helper', meaning: '帮手，助手', grammar: '' },
+  { id: 'w_157', word: 'fifty', meaning: '五十', grammar: '注意拼写：forty（40，没有u），fifty（50，有f），sixty（60）。' },
+  { id: 'w_158', word: 'email', meaning: '电子邮件', grammar: '短语：send an email to sb 表示"给某人发邮件"。注意：email 和 e-mail 都可以，但这里按课本写 email。' },
+  { id: 'w_159', word: 'technology', meaning: '科技', grammar: '短语：modern technology 表示"现代科技"。' }
+];
+</script>
+
+<script>
+// ==============================
+//   游戏核心逻辑
+// ==============================
+
+const STORAGE_KEY = 'spelling_game_v1';
+
+// 全局状态
+let state = {
+  originalList: [],
+  activeQueue: [],
+  currentIndex: 0,
+  completedIds: [],
+  currentWordErrorCount: 0,
+  isPunishedMode: false,
+};
+
+// 弹窗步骤：0=中文, 1=语法
+let modalStep = 0;
+
+// ---- 工具函数 ----
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ---- 进度条更新 ----
+function updateProgress() {
+  const total = WORD_BANK.length;
+  const done = state.completedIds.length;
+  document.getElementById('progress-text').textContent = `已通关 ${done} / ${total}`;
+  document.getElementById('progress-bar-fill').style.width = `${(done / total) * 100}%`;
+}
+
+// ---- 初始化 ----
+function init() {
+  const saved = loadState();
+  if (saved && saved.activeQueue && saved.activeQueue.length > 0) {
+    state = saved;
+  } else {
+    // 全新开始
+    const completedIds = (saved && saved.completedIds) ? saved.completedIds : [];
+    const remaining = WORD_BANK.filter(w => !completedIds.includes(w.id));
+    state.originalList = shuffle(WORD_BANK);
+    state.activeQueue = shuffle(remaining);
+    state.currentIndex = 0;
+    state.completedIds = completedIds;
+    state.currentWordErrorCount = 0;
+    state.isPunishedMode = false;
+    saveState();
+  }
+
+  updateProgress();
+
+  if (state.completedIds.length >= WORD_BANK.length || state.activeQueue.length === 0) {
+    showVictory();
+    return;
+  }
+
+  loadWord(state.currentIndex);
+}
+
+// ---- 加载单词 ----
+function loadWord(index) {
+  state.currentIndex = index;
+  state.currentWordErrorCount = 0;
+  state.isPunishedMode = false;
+  saveState();
+
+  const word = state.activeQueue[index];
+  if (!word) {
+    if (state.completedIds.length >= WORD_BANK.length) showVictory();
+    return;
+  }
+
+  // 更新题号
+  const total = WORD_BANK.length;
+  const remaining = state.activeQueue.length;
+  document.getElementById('word-index-badge').textContent = `已通关 ${state.completedIds.length} / 共 ${total} 题`;
+  document.getElementById('word-meaning-display').textContent = word.meaning;
+
+  // 重置UI
+  document.getElementById('sound-icon').classList.remove('visible');
+  document.getElementById('hint-btn').classList.remove('visible');
+  document.getElementById('hint-content').classList.remove('visible');
+  document.getElementById('grammar-card').classList.remove('visible');
+  document.getElementById('next-btn').classList.remove('visible');
+  document.getElementById('submit-btn').style.display = 'block';
+  document.getElementById('submit-btn').disabled = false;
+
+  setFeedback('加油，好好想想！', '');
+
+  // 大小写检测
+  const hasCaseSensitive = /[A-Z]/.test(word.word);
+  const caseWarn = document.getElementById('case-warning');
+  if (hasCaseSensitive) {
+    // 找出需要大写的字母
+    const upperChars = word.word.split('').filter(c => /[A-Z]/.test(c));
+    const uniqueUpper = [...new Set(upperChars)];
+    caseWarn.textContent = `🔠 注意大小写！"${uniqueUpper.join('", "')}" 要大写哦！`;
+    caseWarn.classList.add('visible');
+  } else {
+    caseWarn.classList.remove('visible');
+  }
+
+  // 生成格子
+  buildLetterBoxes(word.word);
+
+  // 弹窗：中文释义
+  modalStep = 0;
+  showModal(word);
+}
+
+// ---- 生成格子 ----
+function buildLetterBoxes(word) {
+  const container = document.getElementById('letter-boxes');
+  container.innerHTML = '';
+  const chars = word.split('');
+
+  chars.forEach((ch, i) => {
+    const isSpecial = ch === ' ' || ch === "'" || ch === '-' || ch === '(' || ch === ')';
+    const box = document.createElement('div');
+
+    if (isSpecial) {
+      box.className = 'letter-box special-char';
+      box.dataset.char = ch;
+      box.dataset.index = i;
+      box.textContent = ch === ' ' ? '␣' : ch;
+      container.appendChild(box);
+    } else {
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 1;
+      input.className = 'letter-box';
+      input.dataset.index = i;
+      input.autocomplete = 'off';
+      input.autocorrect = 'off';
+      input.autocapitalize = 'none';
+      input.spellcheck = false;
+
+      // 输入跳转
+      input.addEventListener('input', (e) => {
+        // 只保留最后一个字符
+        if (input.value.length > 1) input.value = input.value.slice(-1);
+        if (input.value) {
+          focusNext(container, i);
+        }
+      });
+
+      // 退格回跳
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace') {
+          if (input.value === '') {
+            focusPrev(container, i);
+          } else {
+            input.value = '';
+            e.preventDefault();
+          }
+          // 惩罚模式：检查是否都清空了，允许重新输入
+          if (state.isPunishedMode) {
+            setAllBoxReadonly(false);
+          }
+        }
+        if (e.key === 'Enter') {
+          submitAnswer();
+        }
+      });
+
+      container.appendChild(input);
+    }
+  });
+
+  // 第一个可输入格获取焦点
+  const firstInput = container.querySelector('input.letter-box');
+  if (firstInput) setTimeout(() => firstInput.focus(), 300);
+}
+
+function focusNext(container, currentIndex) {
+  const inputs = Array.from(container.querySelectorAll('input.letter-box'));
+  const current = inputs.find(el => parseInt(el.dataset.index) === currentIndex);
+  const currentPos = inputs.indexOf(current);
+  if (currentPos < inputs.length - 1) inputs[currentPos + 1].focus();
+}
+
+function focusPrev(container, currentIndex) {
+  const inputs = Array.from(container.querySelectorAll('input.letter-box'));
+  const current = inputs.find(el => parseInt(el.dataset.index) === currentIndex);
+  const currentPos = inputs.indexOf(current);
+  if (currentPos > 0) inputs[currentPos - 1].focus();
+}
+
+// ---- 读取输入值 ----
+function getInputValue() {
+  const container = document.getElementById('letter-boxes');
+  const word = state.activeQueue[state.currentIndex];
+  const chars = word.word.split('');
+  return chars.map((ch, i) => {
+    if (ch === ' ' || ch === "'" || ch === '-' || ch === '(' || ch === ')') return ch;
+    const input = container.querySelector(`input[data-index="${i}"]`);
+    return input ? input.value : '';
+  }).join('');
+}
+
+// ---- 设置格子状态 ----
+function setBoxesState(stateClass) {
+  document.querySelectorAll('#letter-boxes input.letter-box').forEach(box => {
+    box.classList.remove('state-error', 'state-hint', 'state-punish', 'state-success');
+    if (stateClass) box.classList.add(stateClass);
+  });
+}
+
+function setAllBoxReadonly(readonly) {
+  document.querySelectorAll('#letter-boxes input.letter-box').forEach(box => {
+    box.readOnly = readonly;
+  });
+}
+
+function setFeedback(text, type) {
+  const el = document.getElementById('feedback-text');
+  el.textContent = text;
+  el.className = '';
+  if (type) el.classList.add(type);
+}
+
+// ---- 将正确答案填入格子（惩罚模式）----
+function fillAnswerInBoxes(word) {
+  const container = document.getElementById('letter-boxes');
+  word.split('').forEach((ch, i) => {
+    const input = container.querySelector(`input[data-index="${i}"]`);
+    if (input) input.value = ch;
+  });
+}
+
+// ---- 提交答案 ----
+function submitAnswer() {
+  if (state.isPunishedMode) {
+    checkAnswerInPunishMode();
+    return;
+  }
+
+  const userInput = getInputValue();
+  const word = state.activeQueue[state.currentIndex];
+
+  if (userInput === word.word) {
+    // 正确
+    handleCorrect(false);
+  } else {
+    // 错误
+    state.currentWordErrorCount++;
+    saveState();
+    handleError();
+  }
+}
+
+// ---- 错误处理 ----
+function handleError() {
+  const count = state.currentWordErrorCount;
+  setBoxesState('state-error');
+
+  // 重新触发抖动动画，抖完后清空所有格子
+  const errorBoxes = document.querySelectorAll('#letter-boxes input.letter-box');
+  errorBoxes.forEach(box => {
+    box.classList.remove('state-error');
+    void box.offsetWidth; // reflow
+    box.classList.add('state-error');
+  });
+  // 抖动结束后清空内容，让孩子重新填写
+  setTimeout(() => {
+    errorBoxes.forEach(box => { box.value = ''; });
+    const firstBox = document.querySelector('#letter-boxes input.letter-box');
+    if (firstBox) firstBox.focus();
+  }, 420);
+
+  if (count < 3) {
+    // 第1、2次：纯提示，同时展示提示按钮
+    setFeedback(`不对哦，再想想！（还有 ${3 - count} 次机会）🤔`, 'error');
+    document.getElementById('hint-btn').classList.add('visible');
+  } else {
+    // 第3次及以上：直接展示正确答案，进入惩罚模式
+    state.isPunishedMode = true;
+    saveState();
+    enterPunishMode();
+  }
+}
+
+// ---- 进入惩罚模式 ----
+function enterPunishMode() {
+  const word = state.activeQueue[state.currentIndex];
+  setBoxesState('state-punish');
+  fillAnswerInBoxes(word.word);
+  setAllBoxReadonly(true);
+  setFeedback('这是正确答案，请用退格键删掉后照着输入一遍！📝', 'punish');
+  document.getElementById('hint-btn').classList.remove('visible');
+  document.getElementById('hint-content').classList.remove('visible');
+}
+
+// ---- 惩罚模式下检查 ----
+function checkAnswerInPunishMode() {
+  const userInput = getInputValue();
+  const word = state.activeQueue[state.currentIndex];
+  if (userInput === word.word) {
+    handleCorrect(true);
+  } else {
+    showToast('再检查一下，还有不对的地方哦');
+  }
+}
+
+// ---- 正确处理 ----
+function handleCorrect(isPunish) {
+  const word = state.activeQueue[state.currentIndex];
+  setBoxesState('state-success');
+  setAllBoxReadonly(true);
+  document.getElementById('submit-btn').disabled = true;
+
+  if (!isPunish) {
+    // 正常通关
+    setFeedback('太棒了！继续加油！🎉', 'success');
+    speak(word.word);
+    document.getElementById('sound-icon').classList.add('visible');
+
+    state.completedIds.push(word.id);
+    state.activeQueue.splice(state.currentIndex, 1);
+    // currentIndex 保持不变，现在指向下一个
+    saveState();
+    updateProgress();
+
+    // 显示语法卡（如果有语法）
+    if (word.grammar) {
+      document.getElementById('grammar-text').textContent = word.grammar;
+      document.getElementById('grammar-card').classList.add('visible');
+    }
+    document.getElementById('next-btn').classList.add('visible');
+    document.getElementById('next-btn').textContent = state.activeQueue.length === 0 ? '🏆 完成所有单词！' : '➡️ 下一题';
+
+  } else {
+    // 惩罚模式照抄通关
+    setFeedback('记住了吗？这道题要重新练习哦！💪', 'punish');
+
+    // 随机重插入
+    const wordItem = state.activeQueue.splice(state.currentIndex, 1)[0];
+    const insertIndex = Math.floor(Math.random() * (state.activeQueue.length - state.currentIndex)) + state.currentIndex;
+    state.activeQueue.splice(insertIndex, 0, wordItem);
+    // currentIndex 不变，现在指向下一个（因为splice删了当前，下一个自动顶上来）
+    saveState();
+
+    showToast('已放入后续队列重练 💪');
+
+    // 显示语法卡（如果有语法，惩罚模式也要看）
+    if (word.grammar) {
+      document.getElementById('grammar-text').textContent = word.grammar;
+      document.getElementById('grammar-card').classList.add('visible');
+    }
+    document.getElementById('next-btn').classList.add('visible');
+    document.getElementById('next-btn').textContent = '➡️ 继续下一题';
+  }
+
+  document.getElementById('submit-btn').style.display = 'none';
+  document.getElementById('hint-btn').classList.remove('visible');
+}
+
+// ---- 下一题 ----
+document.getElementById('next-btn').addEventListener('click', () => {
+  if (state.activeQueue.length === 0) {
+    showVictory();
+    return;
+  }
+  // currentIndex 可能已经超出范围（若删除了末尾元素）
+  if (state.currentIndex >= state.activeQueue.length) {
+    state.currentIndex = 0;
+  }
+  loadWord(state.currentIndex);
+});
+
+// ---- 提示按钮 ----
+document.getElementById('hint-btn').addEventListener('click', () => {
+  const word = state.activeQueue[state.currentIndex];
+  const hintEl = document.getElementById('hint-content');
+  // 首字母遮罩
+  const masked = word.word.split('').map((ch, i) => {
+    if (i === 0) return ch; // 显示第一个字符
+    if (ch === ' ' || ch === "'" || ch === '-' || ch === '(' || ch === ')') return ch;
+    return '_';
+  }).join('');
+  hintEl.innerHTML = `<strong>中文意思：</strong>${word.meaning}<br><strong>首字母提示：</strong><code style="font-size:16px;letter-spacing:3px;color:#e17055;">${masked}</code>`;
+  hintEl.classList.add('visible');
+  showToast('提示来咯！不要依赖哦 😄');
+});
+
+// ---- 提交按钮 ----
+document.getElementById('submit-btn').addEventListener('click', submitAnswer);
+
+// ---- 朗读 ----
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.85;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+document.getElementById('sound-icon').addEventListener('click', () => {
+  if (state.activeQueue[state.currentIndex]) {
+    speak(state.activeQueue[state.currentIndex].word);
+  }
+});
+document.getElementById('pronounce-btn').addEventListener('click', () => {
+  const word = state.activeQueue[state.currentIndex];
+  if (word) speak(word.word);
+});
+document.getElementById('listen-btn').addEventListener('click', () => {
+  const word = state.activeQueue[state.currentIndex];
+  if (word) speak(word.word);
+});
+
+// ---- 弹窗 ----
+function showModal(word) {
+  const overlay = document.getElementById('modal-overlay');
+  const emoji = document.getElementById('modal-emoji');
+  const title = document.getElementById('modal-title');
+  const content = document.getElementById('modal-content');
+  const sub = document.getElementById('modal-sub');
+  const btn = document.getElementById('modal-btn');
+
+  if (modalStep === 0) {
+    emoji.textContent = '📖';
+    title.textContent = '本题中文释义';
+    content.textContent = word.meaning;
+    sub.textContent = '仔细看，准备拼写英文！';
+    btn.textContent = word.grammar ? '📝 查看语法提示' : '✍️ 开始拼写！';
+  } else {
+    emoji.textContent = '💡';
+    title.textContent = '语法大白话';
+    content.style.fontSize = '18px';
+    content.textContent = word.grammar || '';
+    sub.textContent = '';
+    btn.textContent = '✍️ 开始拼写！';
+  }
+
+  overlay.classList.add('visible');
+}
+
+document.getElementById('modal-btn').addEventListener('click', () => {
+  const word = state.activeQueue[state.currentIndex];
+  if (!word) return;
+
+  if (modalStep === 0 && word.grammar) {
+    // 有语法，显示第二步
+    modalStep = 1;
+    showModal(word);
+  } else {
+    // 关闭弹窗
+    document.getElementById('modal-overlay').classList.remove('visible');
+    // 聚焦第一个格子
+    const firstInput = document.querySelector('#letter-boxes input.letter-box');
+    if (firstInput) setTimeout(() => firstInput.focus(), 100);
+  }
+});
+
+// ---- 胜利画面 ----
+function showVictory() {
+  document.getElementById('victory-screen').classList.add('visible');
+  spawnBalloons();
+}
+
+function spawnBalloons() {
+  const colors = ['#e84393','#f9ca24','#6c5ce7','#00b894','#fd79a8','#74b9ff','#a29bfe','#55efc4'];
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.left = Math.random() * 95 + 'vw';
+      b.style.background = colors[Math.floor(Math.random() * colors.length)];
+      b.style.animationDuration = (3 + Math.random() * 3) + 's';
+      b.style.animationDelay = (Math.random() * 1) + 's';
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 7000);
+    }, i * 200);
+  }
+}
+
+function resetAll() {
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+// ---- 启动 ----
+init();
+</script>
+
+</body>
+</html>
